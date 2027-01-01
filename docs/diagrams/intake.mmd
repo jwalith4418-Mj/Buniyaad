@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    actor F as Founder
+    participant U as Intake
+    participant R as Researcher
+    participant P as Planner
+    participant S as Business store
+    participant C as Compiler
+    F->>U: Choose idea or current business
+    opt Live drafting requested
+        U->>R: Description, mode and language
+        R-->>P: Buyer hypothesis and question
+        P-->>U: Offer, test and draft copy
+    end
+    F->>U: Review wording and enter actual numbers
+    U->>S: Validate and preview
+    S-->>F: Cost estimate, cash left and warnings
+    F->>S: Confirm
+    S->>S: Commit version, launch notes and opening stock
+    S->>C: Build first kit
+    C-->>F: Plan, price board, catalogue and summaries

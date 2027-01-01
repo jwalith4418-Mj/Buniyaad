@@ -1,0 +1,41 @@
+erDiagram
+    FOUNDERS ||--o{ SESSIONS : authenticates
+    FOUNDERS ||--o{ BUSINESSES : owns
+    BUSINESSES ||--o| FOUNDER_LAUNCHES : starts
+    BUSINESSES ||--|{ SNAPSHOTS : versions
+    BUSINESSES ||--|{ EVENTS : records
+    BUSINESSES ||--o{ PATCHES : reviews
+    BUSINESSES ||--o{ BUILDS : compiles
+    BUSINESSES ||--o{ SHOP_STOCK : holds
+    BUSINESSES ||--o{ SHOP_INVITES : issues
+    BUSINESSES ||--o{ SHOP_ACTIONS : transacts
+    BUSINESSES ||--o{ LEDGER_ENTRIES : books
+    BUSINESSES ||--o{ AGENT_MEMORY : recalls
+    BUSINESSES ||..o{ FACTORY_ENTRIES : scopes
+    BUSINESSES {
+       string id PK
+       string founder_id FK
+       int head_version
+       int event_seq
+       string last_event_hash
+    }
+    SHOP_ACTIONS {
+       string business_id PK
+       string key PK
+       json data
+       int amount
+       int paid
+       string status
+       string date
+    }
+    SHOP_STOCK {
+       string business_id PK
+       string product PK
+       int available
+    }
+    SNAPSHOTS {
+       string business_id PK
+       int version PK
+       json state
+       string state_hash
+    }

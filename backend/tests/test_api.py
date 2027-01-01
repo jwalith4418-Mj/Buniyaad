@@ -3,6 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from ff.api import create_app
+from ff.db import StockRow
 
 from .conftest import sunita_ops
 
@@ -27,6 +28,32 @@ def setup_sunita(client, auth):
     d = client.post(f"/v1/patches/{p.json()['patch_id']}/decision", json={"decision": "approve"}, headers=auth)
     assert d.status_code == 200, d.text
     return bid, d.json()
+
+
+def test_cancel_respects_stock_limit_and_can_retry(client):
+    auth = session(client)
+    bid, _ = setup_sunita(client, auth)
+    path = f"/v1/businesses/{bid}/operations"
+
+    def submit(key, kind, **data):
+        return client.post(path, headers=auth, json=dict(key=key, kind=kind, **data))
+
+    item = dict(product="thali", qty=1)
+    submit("add-unit", "add", **item).raise_for_status()
+    submit("order-01", "order", customer="Asha", price=6000, **item).raise_for_status()
+    with client.app.state.svc.sessions.begin() as db:
+        db.get(StockRow, (bid, "thali")).available = 2_000_000_000
+
+    def cancel():
+        return submit("cancel-1", "cancel", order="order-01")
+
+    assert cancel().status_code == 409
+    assert client.get(path, headers=auth).json()["orders"][0]["status"] == "reserved"
+    submit("waste-01", "waste", **item).raise_for_status()
+    cancel().raise_for_status()
+    cancel().raise_for_status()
+    board = client.get(path, headers=auth).json()
+    assert board["products"][0]["available"] == 2_000_000_000
 
 
 def test_auth_required_and_scoped(client):

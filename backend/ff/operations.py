@@ -53,6 +53,13 @@ class Expense(Command):
     amount: int = Field(gt=0, le=2000000000)
 
 
+def change_stock(stock, delta):
+    available = stock.available + delta
+    if not 0 <= available <= 2_000_000_000:
+        raise Conflict("Check available stock before continuing.")
+    stock.available = available
+
+
 def catalog(s, bid):
     biz = s.get(db.BusinessRow, bid, with_for_update=True)
     if not biz:
@@ -98,9 +105,7 @@ def execute(s, bid, cmd, products):
         if not stock:
             stock = db.StockRow(business_id=bid, product=cmd.product, available=0)
             s.add(stock)
-        stock.available += cmd.qty if cmd.kind == "add" else -cmd.qty
-        if stock.available < 0 or stock.available > 2000000000:
-            raise Conflict("Check available stock before continuing.")
+        change_stock(stock, cmd.qty if cmd.kind == "add" else -cmd.qty)
         row.label = p["label"]
         if isinstance(cmd, Sale):
             if cmd.price != p["price"]:
@@ -143,9 +148,8 @@ def execute(s, bid, cmd, products):
                 raise Conflict(
                     "Return the advance and record the refund before cancelling."
                 )
-            s.get(db.StockRow, (bid, order.data["product"])).available += order.data[
-                "qty"
-            ]
+            stock = s.get(db.StockRow, (bid, order.data["product"]))
+            change_stock(stock, order.data["qty"])
             order.status = "cancelled"
         else:
             order.status = "delivered"

@@ -1,0 +1,9 @@
+stateDiagram-v2
+    [*] --> Reserved: Price and stock checked
+    Reserved --> Reserved: Record deposit or refund
+    Reserved --> Cancelled: Paid balance zero, release units
+    Reserved --> Delivered: Confirm handover and book sale
+    Delivered --> Delivered: Record partial collection
+    Delivered --> Settled: Paid equals total
+    Cancelled --> [*]
+    Settled --> [*]

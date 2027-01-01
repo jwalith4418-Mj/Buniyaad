@@ -2,6 +2,37 @@
 
 [Setup](../START-HERE.md) · [Shift report](Field-notes.md) · [Overview](../README.md)
 
+[Mermaid sources](diagrams/) · [SaaS pilot slides](Buniyaad.pptx)
+
+## Checkout and retry flow
+
+The buyer uses a one-hour invitation. The founder manages delivery and cancellation through the authenticated operations endpoint.
+
+~~~mermaid
+flowchart TD
+    A[Buyer submits order to POST /v1/shop] --> B{Valid invitation?}
+    B -->|No| C[404 Invalid or expired]
+    B -->|Yes| D{Invitation already used?}
+    D -->|Yes| E{Same key and payload?}
+    E -->|Yes| F[200 Existing order]
+    E -->|No| G[409 Conflict]
+    D -->|No| H{New key, current price and enough stock?}
+    H -->|No| G
+    H -->|Yes| I[Reserve units and consume invitation in one transaction]
+    I --> J[200 Order accepted]
+    J --> K{Founder action}
+    K -->|Deliver| L[Record sale in ledger]
+    K -->|Cancel| M{Advance cleared and room for returned stock?}
+    M -->|Yes| N[Restore units and close order]
+    M -->|No| O[409 Keep reservation open]
+~~~
+
+The operations handler checks the same stock range for additions, reservations and cancellations. A failed cancellation rolls back the transaction. The founder can retry with the same key once there is room. A successful retry restores the units only once.
+
+Run `python benchmark_checkout.py` from `backend` to reproduce the two-buyer SQLite test. Run `python -m pytest tests/test_api.py` to check cancellation and retry behavior.
+
+[Operations handler](../backend/ff/operations.py) · [Benchmark](../backend/benchmark_checkout.py)
+
 ## From a sentence to an operating workspace
 
 ~~~mermaid

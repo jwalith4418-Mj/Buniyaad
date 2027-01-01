@@ -1,0 +1,9 @@
+flowchart LR
+  A[Approved version] --> B[Check changed paths]
+  B --> C{Input affected?}
+  C -->|No| R[Reuse previous output]
+  C -->|Yes| D[Recompute node]
+  D --> E{Output changed?}
+  E -->|No| F[Stop this branch]
+  E -->|Yes| G[Check dependent nodes]
+  G --> C
