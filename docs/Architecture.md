@@ -2,7 +2,7 @@
 
 [Setup](../START-HERE.md) · [Shift report](Field-notes.md) · [Overview](../README.md)
 
-[Mermaid sources](diagrams/) · [SaaS pilot slides](Buniyaad.pptx)
+[Mermaid sources](diagrams/)
 
 ## Checkout and retry flow
 
